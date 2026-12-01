@@ -85,19 +85,16 @@ Furthermore, the following steps are required:
 Whenever a command is run on a nested workspace, the following environment variables are cleared:
 
 - `CARGO`
+- `CARGO_ENCODED_RUSTFLAGS`
 - `RUSTC`
 - `RUSTUP_TOOLCHAIN`
 
-The reason for this is that nested workspaces should be allowed to use different toolchains than their containing packages (see [Why would one need multiple workspaces?] below). Failing to clear these environment variables could conflict with that goal.
+The reason for this is that nested workspaces should be allowed to use different toolchains than their containing packages (see [Why would one need multiple workspaces?] below) and to use their own configuration files. Failing to clear these environment variables could conflict with those goals.
 
-At present, the `RUSTC_WORKSPACE_WRAPPER` environment variable is _not_ cleared. This has the following implications:
+At present, the following notable environment variables are _not_ cleared (though we may revisit this decision in the future):
 
-- It allows Clippy to run on nested workspaces when run on a containing package.
-- Its presence can be used to avoid running Nested Workspace under Clippy, Dylint, or any other workspace compiler wrapper.
-
-More information is given under [Other uses of `cargo check`] below.
-
-We may revisit the decision to not clear `RUSTC_WORKSPACE_WRAPPER` in the future, however.
+- `CARGO_BUILD_RUSTFLAGS`: This can be used to pass rustflags to nested workspaces.
+- `RUSTC_WORKSPACE_WRAPPER`: This allows Clippy to run on nested workspaces when run on a containing package. Its presence can also be used to avoid running Nested Workspace under Clippy, Dylint, or any other workspace compiler wrapper. More information is given under [Other uses of `cargo check`] below.
 
 ## Argument handling
 
