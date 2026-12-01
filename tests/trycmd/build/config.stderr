@@ -1,0 +1,23 @@
+...
+   Compiling config v0.1.0 ([CWD])
+...
+[config 0.1.0] <<< [CWD]/package
+...
+[config 0.1.0]    Compiling package v0.1.0 ([CWD]/package)
+...
+[config 0.1.0] warning: unreachable `pub` item
+[config 0.1.0]  --> src/lib.rs:2:5
+[config 0.1.0]   |
+[config 0.1.0] 2 |     pub mod bar {}
+[config 0.1.0]   |     ---^^^^^^^^
+[config 0.1.0]   |     |
+[config 0.1.0]   |     help: consider restricting its visibility: `pub(crate)`
+[config 0.1.0]   |
+[config 0.1.0]   = help: or consider exporting it for use by other crates
+[config 0.1.0]   = note: requested on the command line with `-W unreachable-pub`
+[config 0.1.0] 
+[config 0.1.0] warning: `package` (lib) generated 1 warning (run `cargo fix --lib -p package` to apply 1 suggestion)
+[config 0.1.0]     Finished `dev` profile [unoptimized + debuginfo] target(s) in [..]s
+[config 0.1.0] >>> [CWD]/package
+...
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in [..]s

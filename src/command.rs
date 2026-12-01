@@ -153,6 +153,7 @@ impl<'a> NestedWorkspaceCommand<'a> {
         command.arg(self.subcommand);
         command.args(&self.args);
         command.env_remove("CARGO");
+        command.env_remove("CARGO_ENCODED_RUSTFLAGS");
         command.env_remove("RUSTC");
         command.env_remove("RUSTUP_TOOLCHAIN");
         match self.source {
