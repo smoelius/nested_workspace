@@ -11,6 +11,6 @@
 <<< [CWD]/nightly
 ...
    Compiling nightly v0.1.0 ([CWD]/nightly)
-    Finished `test` profile [unoptimized + debuginfo] target(s) in [..]s
+    Finished `test` profile [unoptimized + partial debuginfo] target(s) in [..]s
      Running unittests src/lib.rs (target/debug/[..]/nightly-[..])
 >>> [CWD]/nightly
