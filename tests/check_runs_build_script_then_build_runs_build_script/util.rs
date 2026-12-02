@@ -13,26 +13,19 @@ pub struct Value {
     mtime: SystemTime,
 }
 
-impl Value {
-    fn new(path: &Path) -> Result<Self> {
-        let parent = path.parent_wc()?;
-        let parent_mtime = parent
-            .metadata_wc()
-            .and_then(|metadata| metadata.modified_wc())?;
-        let mtime = path
-            .metadata_wc()
-            .and_then(|metadata| metadata.modified_wc())?;
-        Ok(Self {
-            parent_mtime,
-            mtime,
-        })
-    }
-}
-
 #[derive(Debug)]
 pub struct Timestamps {
     map: HashMap<PathBuf, Value>,
     compared: AtomicBool,
+}
+
+impl Drop for Timestamps {
+    fn drop(&mut self) {
+        if !self.compared.load(Ordering::SeqCst) {
+            let other = self.rescan().unwrap();
+            self.compare(&other).unwrap();
+        }
+    }
 }
 
 impl Timestamps {
@@ -93,11 +86,18 @@ impl Timestamps {
     }
 }
 
-impl Drop for Timestamps {
-    fn drop(&mut self) {
-        if !self.compared.load(Ordering::SeqCst) {
-            let other = self.rescan().unwrap();
-            self.compare(&other).unwrap();
-        }
+impl Value {
+    fn new(path: &Path) -> Result<Self> {
+        let parent = path.parent_wc()?;
+        let parent_mtime = parent
+            .metadata_wc()
+            .and_then(|metadata| metadata.modified_wc())?;
+        let mtime = path
+            .metadata_wc()
+            .and_then(|metadata| metadata.modified_wc())?;
+        Ok(Self {
+            parent_mtime,
+            mtime,
+        })
     }
 }

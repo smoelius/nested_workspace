@@ -44,39 +44,10 @@ enum MetadataRoot {
     },
 }
 
-impl MetadataRoot {
-    fn path(&self) -> &str {
-        match self {
-            Self::Path(path) | Self::PathWithDependent { path, .. } => path,
-        }
-    }
-
-    fn dependent(&self) -> bool {
-        match self {
-            Self::Path(_) => false,
-            Self::PathWithDependent { dependent, .. } => *dependent,
-        }
-    }
-}
-
 #[doc(hidden)]
 pub struct NestedWorkspaceRoot {
     path: PathBuf,
     dependent: bool,
-}
-
-impl NestedWorkspaceRoot {
-    /// Returns the nested workspace's path.
-    #[must_use]
-    pub fn path(&self) -> &Path {
-        &self.path
-    }
-
-    /// Returns whether the nested workspace depends on its containing package.
-    #[must_use]
-    pub fn dependent(&self) -> bool {
-        self.dependent
-    }
 }
 
 /// Identifies whether a command is invoked through a build script, a test, or `cargo nested`.
@@ -245,20 +216,6 @@ impl Builder {
     }
 }
 
-fn nested_workspace_uses_current_build_directory(root: &Path) -> Result<bool> {
-    let out_dir = dunce::canonicalize(var_wc("OUT_DIR")?)?;
-    let cargo_metadata = MetadataCommand::new().current_dir(root).no_deps().exec()?;
-    let build_directory = cargo_metadata
-        .build_directory
-        .unwrap_or(cargo_metadata.target_directory);
-    let build_directory = match dunce::canonicalize(build_directory) {
-        Ok(build_directory) => build_directory,
-        Err(error) if error.kind() == ErrorKind::NotFound => return Ok(false),
-        Err(error) => return Err(error.into()),
-    };
-    Ok(out_dir.starts_with(build_directory))
-}
-
 const TIMESTAMP_CONTENTS: &str =
     "This file has an mtime of when a Nested Workspace build script was started.
 
@@ -288,13 +245,6 @@ fn touch(path: &Path) -> Result<()> {
 pub struct ContainingPackage {
     pub name: String,
     pub roots: Vec<NestedWorkspaceRoot>,
-}
-
-impl ContainingPackage {
-    #[must_use]
-    pub fn has_nested_workspace_roots(&self) -> bool {
-        !self.roots.is_empty()
-    }
 }
 
 fn current_package_as_containing_package() -> Result<ContainingPackage> {
@@ -332,6 +282,13 @@ pub fn all_containing_packages(dir: &Path) -> Result<Vec<ContainingPackage>> {
     Ok(containing_packages)
 }
 
+impl ContainingPackage {
+    #[must_use]
+    pub fn has_nested_workspace_roots(&self) -> bool {
+        !self.roots.is_empty()
+    }
+}
+
 /// Writes a missing-workspace warning to stderr, optionally naming `dir`. Suppresses the warning
 /// for recursive calls.
 #[doc(hidden)]
@@ -344,6 +301,34 @@ pub fn warn_about_missing_nested_workspaces(
         writeln!(stderr(), "Warning: found no nested workspaces{in_dir}")?;
     }
     Ok(())
+}
+
+fn nested_workspace_uses_current_build_directory(root: &Path) -> Result<bool> {
+    let out_dir = dunce::canonicalize(var_wc("OUT_DIR")?)?;
+    let cargo_metadata = MetadataCommand::new().current_dir(root).no_deps().exec()?;
+    let build_directory = cargo_metadata
+        .build_directory
+        .unwrap_or(cargo_metadata.target_directory);
+    let build_directory = match dunce::canonicalize(build_directory) {
+        Ok(build_directory) => build_directory,
+        Err(error) if error.kind() == ErrorKind::NotFound => return Ok(false),
+        Err(error) => return Err(error.into()),
+    };
+    Ok(out_dir.starts_with(build_directory))
+}
+
+impl NestedWorkspaceRoot {
+    /// Returns the nested workspace's path.
+    #[must_use]
+    pub fn path(&self) -> &Path {
+        &self.path
+    }
+
+    /// Returns whether the nested workspace depends on its containing package.
+    #[must_use]
+    pub fn dependent(&self) -> bool {
+        self.dependent
+    }
 }
 
 fn nested_workspace_roots_for_package(
@@ -383,6 +368,21 @@ fn nested_workspace_roots_for_package(
         }
     }
     Ok(Some(roots))
+}
+
+impl MetadataRoot {
+    fn path(&self) -> &str {
+        match self {
+            Self::Path(path) | Self::PathWithDependent { path, .. } => path,
+        }
+    }
+
+    fn dependent(&self) -> bool {
+        match self {
+            Self::Path(_) => false,
+            Self::PathWithDependent { dependent, .. } => *dependent,
+        }
+    }
 }
 
 /// Run `cargo metadata` in `root` and verify there is a workspace rooted there.

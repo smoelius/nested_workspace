@@ -26,18 +26,6 @@ pub enum CargoSubcommand {
     Other(OsString),
 }
 
-impl CargoSubcommand {
-    fn as_os_str(&self) -> &OsStr {
-        match self {
-            CargoSubcommand::Build => OsStr::new("build"),
-            CargoSubcommand::Check => OsStr::new("check"),
-            CargoSubcommand::Run => OsStr::new("run"),
-            CargoSubcommand::Test => OsStr::new("test"),
-            CargoSubcommand::Other(other) => other,
-        }
-    }
-}
-
 impl std::fmt::Display for CargoSubcommand {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         write!(f, "{}", self.as_os_str().display())
@@ -372,6 +360,18 @@ fn test_args<T: AsRef<OsStr>>(
         .unwrap();
     }
     args_out
+}
+
+impl CargoSubcommand {
+    fn as_os_str(&self) -> &OsStr {
+        match self {
+            CargoSubcommand::Build => OsStr::new("build"),
+            CargoSubcommand::Check => OsStr::new("check"),
+            CargoSubcommand::Run => OsStr::new("run"),
+            CargoSubcommand::Test => OsStr::new("test"),
+            CargoSubcommand::Other(other) => other,
+        }
+    }
 }
 
 fn filtered_message(

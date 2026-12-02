@@ -10,6 +10,12 @@ use std::{
 #[doc(hidden)]
 pub struct Delimiter<'a>(&'a Path);
 
+impl Drop for Delimiter<'_> {
+    fn drop(&mut self) {
+        self.write_message(false);
+    }
+}
+
 impl<'a> Delimiter<'a> {
     #[must_use]
     pub fn new(path: &'a Path) -> Self {
@@ -32,12 +38,6 @@ impl<'a> Delimiter<'a> {
         // smoelius: Writing directly to `stderr` prevents capture by `libtest`.
         writeln!(std::io::stderr(), "{style}{message}{style:#}")
             .expect("failed to write to stderr");
-    }
-}
-
-impl Drop for Delimiter<'_> {
-    fn drop(&mut self) {
-        self.write_message(false);
     }
 }
 
