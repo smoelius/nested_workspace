@@ -1,5 +1,10 @@
 # Changelog
 
+## 3.2.2
+
+- Make "Potential deadlocks" text more accurate ([5505f88](https://github.com/smoelius/nested_workspace/commit/5505f889a747cf9f3bc20bfc8d6dcdb2a9214357))
+- Clear `CARGO_ENCODED_RUSTFLAGS` when invoking Cargo for build scripts, tests, and `cargo nested` ([70566dc](https://github.com/smoelius/nested_workspace/commit/70566dc7b3463aa8a2555912374048ea6ae6c263))
+
 ## 3.2.1
 
 - Do not warn about filtered or duplicated arguments when a command other than `cargo check` or `cargo build` causes the build script to be run ([6da2e6d](https://github.com/smoelius/nested_workspace/commit/6da2e6dd65326a12f688dbac8bf6c1dbba4ce4a9))
