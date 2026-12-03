@@ -14,7 +14,7 @@ anstyle = "1.0"
 anyhow = { workspace = true }
 cargo_metadata = "0.23"
 dunce = "1.0"
-elaborate = "2.3"
+elaborate = "2.4"
 env_logger = { workspace = true }
 glob = "0.3"
 log = "0.4"
@@ -27,7 +27,7 @@ assert_cmd = "2.2"
 regex = "1.13"
 supply_chain = "0.2"
 tempfile = "3.27"
-toml = "1.1"
+toml = "1.2"
 trycmd = "1.2"
 walkdir = "2.5"
 
