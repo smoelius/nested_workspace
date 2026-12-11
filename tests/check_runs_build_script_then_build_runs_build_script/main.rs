@@ -1,7 +1,7 @@
 use anyhow::{Result, ensure};
 use assert_cmd::{assert::OutputAssertExt, output::OutputError};
 use cargo_metadata::MetadataCommand;
-use elaborate::std::{path::PathContext, process::CommandContext};
+use elaborate::std::{fs::read_to_string_wc, path::PathContext, process::CommandContext};
 use std::{ffi::OsStr, path::Path, path::PathBuf, process::Command, sync::LazyLock};
 use walkdir::WalkDir;
 
@@ -32,6 +32,16 @@ fn check_runs_build_script_then_build_runs_build_script() {
         }
         let path = entry.path();
         let manifest_path = path.with_file_name("Cargo.toml");
+        // smoelius: The check applies only to build scripts that use `nested_workspace`.
+        let contents = read_to_string_wc(&manifest_path).unwrap();
+        let table = contents.parse::<toml::Table>().unwrap();
+        if table
+            .get("build-dependencies")
+            .and_then(|deps| deps.get("nested_workspace"))
+            .is_none()
+        {
+            continue;
+        }
         eprintln!("{}", manifest_path.display());
         fetch(&manifest_path);
         if let Err(error) = check_then_build(&manifest_path) {

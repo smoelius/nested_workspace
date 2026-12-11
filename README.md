@@ -85,6 +85,10 @@ Furthermore, the following steps are required:
 Whenever a command is run on a nested workspace, the following environment variables are cleared:
 
 - `CARGO`
+- `CARGO_CFG_TARGET_ARCH`
+- `CARGO_CFG_TARGET_ENDIAN`
+- `CARGO_CFG_TARGET_ENV`
+- `CARGO_CFG_TARGET_OS`
 - `CARGO_ENCODED_RUSTFLAGS`
 - `RUSTC`
 - `RUSTUP_TOOLCHAIN`

@@ -1,0 +1,10 @@
+# This `after` test runs `cargo build` immediately after `cargo test`. That crosses from the outer
+# test process, where the four `CARGO_CFG_TARGET_*` environment variables are absent, back to the
+# build script, where they are set. The inner package should stay fresh.
+args = ["build", "-vv", "--offline"]
+
+[bin]
+name = "cargo"
+
+[fs]
+cwd = "../../../fixtures/environment_variables"
