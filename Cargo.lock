@@ -437,6 +437,7 @@ dependencies = [
  "env_logger",
  "glob",
  "log",
+ "rayon",
  "regex",
  "serde",
  "serde_json",

@@ -6,9 +6,11 @@ use elaborate::std::{
     fs::{OpenOptionsContext, read_dir_wc, read_to_string_wc},
     path::{PathContext, absolute_wc},
     process::CommandContext,
+    thread::available_parallelism_wc,
 };
 use regex::Regex;
 use std::{
+    cmp::max,
     collections::BTreeSet,
     env::{consts, split_paths},
     ffi::{OsStr, OsString},
@@ -33,6 +35,27 @@ const SUBDIR_ARGS: [(&str, &[&str]); 6] = [
 fn trycmd() {
     build_binaries();
 
+    if var_os_wc("RAYON_NUM_THREADS").is_err() {
+        let available_parallelism = available_parallelism_wc().unwrap();
+        let num_threads = max(1, available_parallelism.get() / 2);
+        let thread_pool = rayon::ThreadPoolBuilder::new()
+            .num_threads(num_threads)
+            .build()
+            .unwrap();
+        thread_pool.install(run_tests);
+    } else {
+        run_tests();
+    }
+}
+
+fn build_binaries() {
+    let mut command = Command::new("cargo");
+    command.args(["build", "--package", "cargo-nested", "--package", "runner"]);
+    let status = command.status_wc().unwrap();
+    assert!(status.success());
+}
+
+fn run_tests() {
     let paths = prepend_to_paths(Path::new(env!("CARGO_MANIFEST_DIR")).join("target/debug"))
         .into_string()
         .unwrap();
@@ -54,13 +77,6 @@ fn trycmd() {
 
         test_cases.case(format!("tests/trycmd/{subdir}/*.toml"));
     }
-}
-
-fn build_binaries() {
-    let mut command = Command::new("cargo");
-    command.args(["build", "--package", "cargo-nested", "--package", "runner"]);
-    let status = command.status_wc().unwrap();
-    assert!(status.success());
 }
 
 fn prepend_to_paths(path: PathBuf) -> OsString {
