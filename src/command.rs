@@ -16,6 +16,13 @@ use std::{
 };
 use sysinfo::{Pid, ProcessRefreshKind, RefreshKind, System, UpdateKind};
 
+const ENV_REMOVE_DEFAULT: &[&str] = &[
+    "CARGO",
+    "CARGO_ENCODED_RUSTFLAGS",
+    "RUSTC",
+    "RUSTUP_TOOLCHAIN",
+];
+
 /// A Cargo subcommand, with variants for recognized commands and a fallback for other commands.
 #[doc(hidden)]
 pub enum CargoSubcommand {
@@ -152,10 +159,17 @@ impl<'a> NestedWorkspaceCommand<'a> {
         let mut command = Command::new("cargo");
         command.arg(self.subcommand);
         command.args(&self.args);
-        command.env_remove("CARGO");
-        command.env_remove("CARGO_ENCODED_RUSTFLAGS");
-        command.env_remove("RUSTC");
-        command.env_remove("RUSTUP_TOOLCHAIN");
+        if !root.is_some_and(|root| root.env.no_default_remove) {
+            for name in ENV_REMOVE_DEFAULT {
+                command.env_remove(name);
+            }
+        }
+        if let Some(root) = root {
+            command.current_dir(root.path());
+            for name in &root.env.remove {
+                command.env_remove(name);
+            }
+        }
         match self.source {
             Source::CargoNested => {
                 command.env(CARGO_NESTED_ENV, "1");
@@ -172,9 +186,6 @@ impl<'a> NestedWorkspaceCommand<'a> {
                 }
             }
             Source::Test => {}
-        }
-        if let Some(root) = root {
-            command.current_dir(root.path());
         }
         Ok(command)
     }
@@ -399,6 +410,59 @@ fn filtered_message(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn top_level_workspace_removes_default_environment_variables() {
+        let expected = ENV_REMOVE_DEFAULT;
+        let actual = actual_removals(None);
+        assert_eq!(expected, actual);
+    }
+
+    #[test]
+    fn nested_workspaces_apply_environment_removal_settings() {
+        let mut extended = ENV_REMOVE_DEFAULT.to_vec();
+        extended.push("EXTRA");
+        extended.sort_unstable();
+
+        for (settings, expected) in [
+            ("", ENV_REMOVE_DEFAULT),
+            (r#"env.remove = ["EXTRA"]"#, extended.as_slice()),
+            ("env.no-default-remove = true", &[]),
+            (
+                r#"env.no-default-remove = true
+                   env.remove = ["EXTRA"]"#,
+                &["EXTRA"],
+            ),
+        ] {
+            let metadata: crate::Metadata =
+                toml::from_str(&format!("roots = ['inner']\n{settings}")).unwrap();
+            let root = NestedWorkspaceRoot {
+                path: "inner".into(),
+                dependent: false,
+                env: metadata.env,
+            };
+            let actual = actual_removals(Some(&root));
+            assert_eq!(expected, actual, "{settings}");
+        }
+    }
+
+    fn actual_removals(root: Option<&NestedWorkspaceRoot>) -> Vec<String> {
+        let nested_workspace_command = NestedWorkspaceCommand::new(
+            Source::CargoNested,
+            Some("package"),
+            &CargoSubcommand::Build,
+            &Args::<&str>::inherited(&[]),
+        )
+        .unwrap();
+        let command = nested_workspace_command.build_command(root).unwrap();
+        let mut names = command
+            .get_envs()
+            .filter(|(_, value)| value.is_none())
+            .map(|(name, _)| name.to_str_wc().unwrap().to_owned())
+            .collect::<Vec<_>>();
+        names.sort();
+        names
+    }
 
     #[test]
     fn build_and_check_forward_frozen_and_locked() {
