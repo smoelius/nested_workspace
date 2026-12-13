@@ -34,7 +34,7 @@ containing package
 
 Furthermore, the following steps are required:
 
-1. In the containing package's Cargo.toml file, create a `nest_workspace` metadata table. The table should contain a `roots` array with the name of each nested workspace. Example:
+1. In the containing package's Cargo.toml file, create a `nested_workspace` metadata table. The table should contain a `roots` array with the name of each nested workspace. Example:
 
    ```toml
    [package.metadata.nested_workspace]
