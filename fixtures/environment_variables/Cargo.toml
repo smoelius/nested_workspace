@@ -1,0 +1,23 @@
+[package]
+name = "environment_variables"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+[build-dependencies]
+nested_workspace = { path = "../.." }
+
+[dev-dependencies]
+nested_workspace = { path = "../.." }
+
+[lib]
+doctest = false
+
+[package.metadata.nested_workspace]
+roots = ["package"]
+env.remove = [
+    "CARGO_CFG_TARGET_ARCH",
+    "CARGO_CFG_TARGET_ENDIAN",
+    "CARGO_CFG_TARGET_ENV",
+    "CARGO_CFG_TARGET_OS",
+]
