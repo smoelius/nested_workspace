@@ -58,6 +58,8 @@ missing_panics_doc = "allow"
 [[workspace.metadata.dylint.libraries]]
 git = "https://github.com/trailofbits/dylint"
 pattern = [
+    "examples/restriction/assert_eq_arg_misordering",
     "examples/restriction/inconsistent_qualification",
     "examples/restriction/non_topologically_sorted_functions",
+    "examples/restriction/unreadable_cooked_string_literal",
 ]
