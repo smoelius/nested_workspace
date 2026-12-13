@@ -31,6 +31,15 @@ pub use util::Delimiter;
 #[derive(Deserialize)]
 struct Metadata {
     roots: Vec<MetadataRoot>,
+    #[serde(default)]
+    env: Environment,
+}
+
+#[derive(Clone, Default, Deserialize)]
+#[serde(default, rename_all = "kebab-case")]
+struct Environment {
+    remove: Vec<String>,
+    no_default_remove: bool,
 }
 
 #[derive(Deserialize)]
@@ -48,6 +57,7 @@ enum MetadataRoot {
 pub struct NestedWorkspaceRoot {
     path: PathBuf,
     dependent: bool,
+    env: Environment,
 }
 
 /// Identifies whether a command is invoked through a build script, a test, or `cargo nested`.
@@ -364,6 +374,7 @@ fn nested_workspace_roots_for_package(
             roots.push(NestedWorkspaceRoot {
                 path,
                 dependent: root.dependent(),
+                env: nested_workspace_metadata.env.clone(),
             });
         }
     }
