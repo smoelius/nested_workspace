@@ -1,5 +1,11 @@
 # Changelog
 
+## 3.3.0
+
+- FEATURE: Make environment variable removal configurable for nested workspaces ([7cae9c6](https://github.com/smoelius/nested_workspace/commit/7cae9c6c67d52a496350eb59d42b0d670e9ec214))
+- Dependency updates
+  - `walkdir` upgraded to version 3
+
 ## 3.2.2
 
 - Make "Potential deadlocks" text more accurate ([5505f88](https://github.com/smoelius/nested_workspace/commit/5505f889a747cf9f3bc20bfc8d6dcdb2a9214357))
