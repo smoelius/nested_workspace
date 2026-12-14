@@ -30,7 +30,7 @@ supply_chain = "0.2"
 tempfile = "3.27"
 toml = "1.2"
 trycmd = "1.2"
-walkdir = "2.5"
+walkdir = "3.1"
 
 dir-entry-ext = { path = "dir-entry-ext", features = ["walkdir"] }
 
