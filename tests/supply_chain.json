@@ -124,6 +124,14 @@
         "name": "Oli Scherer"
       }
     ],
+    "cc": [
+      {
+        "id": 55123,
+        "kind": "user",
+        "login": "rust-lang-owner",
+        "name": null
+      }
+    ],
     "colorchoice": [
       {
         "id": 460,
@@ -224,6 +232,14 @@
         "kind": "user",
         "login": "sebasmagri",
         "name": "Sebastián Magrí"
+      }
+    ],
+    "find-msvc-tools": [
+      {
+        "id": 55123,
+        "kind": "user",
+        "login": "rust-lang-owner",
+        "name": null
       }
     ],
     "glob": [
@@ -524,6 +540,20 @@
         "kind": "team",
         "login": "github:serde-rs:publish",
         "name": "publish"
+      }
+    ],
+    "shlex": [
+      {
+        "id": 972,
+        "kind": "user",
+        "login": "comex",
+        "name": null
+      },
+      {
+        "id": 1214,
+        "kind": "user",
+        "login": "fenhl",
+        "name": "Fenhl"
       }
     ],
     "syn": [
