@@ -365,7 +365,7 @@ fn fixture_correctness() {
             assert_eq!(
                 Some("2024"),
                 package.get("edition").and_then(|value| value.as_str()),
-                "`{}` does not have `edition = \"2024\"`",
+                r#"`{}` does not have `edition = "2024"`"#,
                 path.display()
             );
         }
@@ -387,7 +387,7 @@ fn fixture_correctness() {
                 assert_eq!(
                     Some("3"),
                     resolver,
-                    "`{}` does not have `resolver = \"3\"`",
+                    r#"`{}` does not have `resolver = "3"`"#,
                     path.display()
                 );
             }

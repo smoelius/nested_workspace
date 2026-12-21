@@ -134,7 +134,8 @@ fn readme_reference_links_are_sorted() {
     links_sorted.sort_unstable();
     assert!(
         links_sorted == links,
-        "contents of README.md are not what was expected:\n{}",
+        r"contents of README.md are not what was expected:
+{}",
         links_sorted.join("\n")
     );
 }

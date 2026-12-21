@@ -434,8 +434,11 @@ mod tests {
                 &["EXTRA"],
             ),
         ] {
-            let metadata: crate::Metadata =
-                toml::from_str(&format!("roots = ['inner']\n{settings}")).unwrap();
+            let metadata: crate::Metadata = toml::from_str(&format!(
+                r"roots = ['inner']
+{settings}"
+            ))
+            .unwrap();
             let root = NestedWorkspaceRoot {
                 path: "inner".into(),
                 dependent: false,
